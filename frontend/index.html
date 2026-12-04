@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Downloader / Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=16" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Top Workspace Navigation -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div class="brand-text">
+            <span class="brand-title">Music Downloader / Visualizer</span>
+            <span class="brand-sub" id="sys-hw-badge">Connessione...</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Funzioni principali">
+        <button class="mode-tab active" role="tab" aria-selected="true" data-tab="downloader" id="tab-btn-downloader">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Download 320k</span>
+        </button>
+
+        <button class="mode-tab" role="tab" aria-selected="false" data-tab="stems" id="tab-btn-stems">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14" />
+            <line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" />
+            <line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="1" y1="14" x2="7" y2="14" />
+            <line x1="9" y1="8" x2="15" y2="8" />
+            <line x1="17" y1="16" x2="23" y2="16" />
+          </svg>
+          <span>Divisore 6-Stem</span>
+        </button>
+
+        <button class="mode-tab" role="tab" aria-selected="false" data-tab="visualizer" id="tab-btn-visualizer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
+          </svg>
+          <span>Visualizer</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="btn btn-ghost btn-xs hidden" id="btn-exit-fullscreen" title="Esci da schermo intero (Esc)">
+          Esci Fullscreen
+        </button>
+        <div class="ws-pill" id="ws-pill" title="Stato connessione engine audio">
+          <span class="ws-dot" id="ws-dot"></span>
+          <span id="ws-label">Offline</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: DOWNLOADER 320 KBPS                                           -->
+    <!-- ===================================================================== -->
+    <main class="view-panel active" id="view-downloader" role="tabpanel" aria-labelledby="tab-btn-downloader">
+      <div class="panel-grid two-col">
+        <!-- Left Column: Batch Download Queue -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h1>Download Musicale Rapido</h1>
+              <p class="muted">Scarica brani singoli o liste batch da YouTube / SoundCloud con tag ID3 e copertina HD.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-load-canzoni-txt" title="Carica elenco da canzoni.txt nella root">
+              Carica canzoni.txt
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label for="dl-tracks-input">Brani o URL (uno per riga — formato consigliato: <code>Artista - Titolo</code>)</label>
+            <textarea
+              id="dl-tracks-input"
+              rows="9"
+              spellcheck="false"
+              placeholder="AC/DC - Back In Black&#10;Daft Punk - Get Lucky&#10;https://www.youtube.com/watch?v=..."
+            ></textarea>
+          </div>
+
+          <div class="controls-row">
+            <div class="control-item">
+              <label for="dl-quality-select">Qualita Audio</label>
+              <select id="dl-quality-select">
+                <option value="320" selected>MP3 320 kbps (Massima)</option>
+                <option value="256">MP3 256 kbps (Alta)</option>
+                <option value="192">MP3 192 kbps (Standard)</option>
+                <option value="128">MP3 128 kbps (Leggera)</option>
+              </select>
+            </div>
+
+            <label class="checkbox-field" for="dl-numbering-check">
+              <input type="checkbox" id="dl-numbering-check" checked />
+              <span>Numera file (<code>01 - ...</code>)</span>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button class="btn btn-primary" id="btn-dl-start">
+              Avvia Download
+            </button>
+            <button class="btn btn-ghost" id="btn-dl-clear">Svuota lista</button>
+          </div>
+
+          <div class="progress-box hidden" id="dl-progress-box">
+            <div class="progress-top">
+              <span id="dl-status-text">In preparazione...</span>
+              <div class="progress-top-right">
+                <span class="mono" id="dl-progress-pct">0%</span>
+                <button class="btn btn-danger-ghost btn-xs hidden" id="btn-dl-cancel" type="button">Annulla</button>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="dl-progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="progress-results" id="dl-results-list"></div>
+          </div>
+        </section>
+
+        <!-- Right Column: Downloaded Tracks Library -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Brani Scaricati</h2>
+              <p class="muted mono-path" id="dl-folder-label">Downloaded_Tracks/</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-ghost btn-sm" id="btn-open-dl-folder">Apri cartella</button>
+              <button class="btn btn-ghost btn-sm" id="btn-refresh-dl">Aggiorna</button>
+            </div>
+          </div>
+
+          <input
+            type="text"
+            class="search-input"
+            id="dl-search-input"
+            placeholder="Filtra brani scaricati..."
+            aria-label="Filtra brani scaricati"
+            autocomplete="off"
+          />
+
+          <div class="list-container" id="dl-library-list">
+            <div class="empty-state">
+              <p>Nessun brano scaricato finora.</p>
+              <p class="muted">Inserisci titoli o link a sinistra e premi Avvia Download.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: STEM SPLITTER (HTDEMUCS 6-STEM)                               -->
+    <!-- ===================================================================== -->
+    <main class="view-panel" id="view-stems" role="tabpanel" aria-labelledby="tab-btn-stems">
+      <div class="panel-grid two-col">
+        <!-- Left Column: Upload & Separation Job -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h1>Divisore Stem (HTDemucs)</h1>
+              <p class="muted">Separa gli strumenti di qualsiasi brano in file WAV lossless dentro <code>Stems_Library/</code>, pronti per il Visualizer o per Rekordbox.</p>
+            </div>
+          </div>
+
+          <!-- Stem Extraction Mode Selector -->
+          <div class="stem-mode-box">
+            <div class="stem-mode-top">
+              <span class="stem-mode-label">Strumenti da estrarre</span>
+              <div class="source-pills" role="group" aria-label="Modalita estrazione stem">
+                <button class="source-pill active" id="btn-stem-mode-auto" type="button">
+                  Tutto (Auto-rileva presenti)
+                </button>
+                <button class="source-pill" id="btn-stem-mode-custom" type="button">
+                  Selezione manuale
+                </button>
+              </div>
+            </div>
+            <p class="muted small-note" id="stem-mode-desc">
+              Analizza il brano e salva solo gli strumenti realmente presenti, evitando tracce vuote.
+            </p>
+            <div class="stem-select-grid hidden" id="stem-custom-picker">
+              <button type="button" class="stem-chip active" data-pick="vocals">Vocals</button>
+              <button type="button" class="stem-chip active" data-pick="drums">Drums</button>
+              <button type="button" class="stem-chip active" data-pick="bass">Bass</button>
+              <button type="button" class="stem-chip" data-pick="guitar">Guitar</button>
+              <button type="button" class="stem-chip" data-pick="piano">Piano</button>
+              <button type="button" class="stem-chip active" data-pick="other">Other</button>
+            </div>
+          </div>
+
+          <div class="dropzone" id="stem-dropzone" tabindex="0" role="button" aria-label="Carica un file audio da separare in stem">
+            <input type="file" id="stem-file-input" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus" hidden />
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <p class="dropzone-title">Trascina qui un brano o clicca per scegliere</p>
+            <p class="muted">MP3, WAV, FLAC, M4A, AAC, OGG — Nome reale estratto automaticamente dai tag ID3</p>
+          </div>
+
+          <div class="progress-box hidden" id="stem-progress-box">
+            <div class="progress-top">
+              <span id="stem-status-text">In attesa...</span>
+              <div class="progress-top-right">
+                <span class="mono" id="stem-progress-pct">0%</span>
+                <button class="btn btn-danger-ghost btn-xs hidden" id="btn-stem-cancel" type="button">Annulla</button>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="stem-progress-fill" style="width: 0%"></div>
+            </div>
+            <p class="muted small-note" id="stem-job-hint"></p>
+          </div>
+
+          <div class="info-callout">
+            <strong>Modalita d'uso indipendente:</strong>
+            <span>Ogni brano separato crea una cartella <code>Stems_Library/&lt;Artista - Titolo&gt;/</code> con i 6 file WAV lossless + metadati armonici. Puoi aprirli in qualsiasi DAW/DJ software o riprodurli nel Visualizer a zero latenza.</span>
+          </div>
+        </section>
+
+        <!-- Right Column: Stems Library -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Libreria Brani 6-Stem</h2>
+              <p class="muted mono-path" id="stems-folder-label">Stems_Library/</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-ghost btn-sm" id="btn-open-stems-folder">Apri cartella</button>
+              <button class="btn btn-ghost btn-sm" id="btn-refresh-stems">Aggiorna</button>
+            </div>
+          </div>
+
+          <input
+            type="text"
+            class="search-input"
+            id="stems-search-input"
+            placeholder="Filtra libreria stem..."
+            aria-label="Filtra libreria stem"
+            autocomplete="off"
+          />
+
+          <div class="list-container" id="stems-library-list">
+            <div class="empty-state">
+              <p>Nessun brano 6-Stem salvato.</p>
+              <p class="muted">Carica un file a sinistra oppure invia un brano dalla scheda Download.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: VISUALIZER (PURE BLACK CANVAS + FLOATING DOCK)                -->
+    <!-- ===================================================================== -->
+    <main class="view-panel visualizer-panel" id="view-visualizer" role="tabpanel" aria-labelledby="tab-btn-visualizer">
+      <canvas id="vj-canvas" aria-label="Area di visualizzazione Paint-Splash reattiva all'audio"></canvas>
+
+      <!-- Optional Instrument Legend HUD -->
+      <div class="viz-legend hidden" id="viz-legend" aria-label="Legenda colori strumenti">
+        <span class="viz-legend-item" data-legend="vocals"><span class="viz-legend-dot"></span><span class="viz-legend-label">Vocals</span></span>
+        <span class="viz-legend-item" data-legend="bass"><span class="viz-legend-dot"></span><span class="viz-legend-label">Bass</span></span>
+        <span class="viz-legend-item" data-legend="drums"><span class="viz-legend-dot"></span><span class="viz-legend-label">Drums</span></span>
+        <span class="viz-legend-item" data-legend="guitar"><span class="viz-legend-dot"></span><span class="viz-legend-label">Guitar</span></span>
+        <span class="viz-legend-item" data-legend="piano"><span class="viz-legend-dot"></span><span class="viz-legend-label">Piano</span></span>
+        <span class="viz-legend-item" data-legend="other"><span class="viz-legend-dot"></span><span class="viz-legend-label">Other</span></span>
+      </div>
+
+      <!-- Subtle idle prompt when audio is completely silent -->
+      <div class="viz-idle-hint hidden" id="viz-idle-hint">
+        <span id="viz-idle-text">In ascolto... Riproduci musica sul PC oppure scegli un brano 6-Stem o un file singolo in basso.</span>
+      </div>
+
+      <!-- Floating Bottom Dock -->
+      <div class="viz-dock-wrapper" id="viz-dock-wrapper">
+        <div class="viz-dock" id="viz-dock">
+          <!-- Row 1: Source Mode + Active Track/Device + Key + Settings -->
+          <div class="dock-row dock-top">
+            <div class="source-pills" role="group" aria-label="Sorgente Visualizer">
+              <button class="source-pill active" id="btn-mode-live" title="Cattura audio di sistema in tempo reale (WASAPI)">
+                Live PC
+              </button>
+              <button class="source-pill" id="btn-mode-stem-picker" title="Scegli un brano separato in 6-Stem con controlli Solo/Mute">
+                Brani 6-Stem
+              </button>
+              <button class="source-pill" id="btn-mode-direct-file" title="Carica e visualizza qualsiasi file singolo (es. solo bass.wav o un MP3)">
+                File Singolo
+              </button>
+              <input type="file" id="viz-direct-file-input" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus" hidden />
+            </div>
+
+            <div class="dock-status">
+              <span class="now-playing-badge" id="viz-now-playing">Live Audio PC</span>
+              <button class="btn btn-ghost btn-xs" id="btn-viz-switch-track" title="Cambia brano direttamente dal Visualizer">
+                Cambia Brano
+              </button>
+              <span class="key-badge hidden" id="viz-key-badge" title="Tonalita rilevata">C MAJ</span>
+              <span class="stem-focus-badge hidden" id="viz-stem-hint-badge" title="Focus strumento rilevato">BASS FOCUS</span>
+            </div>
+
+            <div class="dock-right-controls">
+              <!-- Live device selector (visible in Live mode) -->
+              <div class="live-device-wrap" id="viz-live-device-wrap">
+                <select id="viz-device-select" aria-label="Dispositivo audio di ingresso"></select>
+              </div>
+
+              <!-- Gain slider -->
+              <label class="gain-wrap" for="viz-gain-slider" title="Sensibilita ingresso audio">
+                <span>Gain</span>
+                <input type="range" id="viz-gain-slider" min="0.4" max="3.0" step="0.1" value="1.0" />
+                <span class="mono" id="viz-gain-value">1.0x</span>
+              </label>
+
+              <button class="btn btn-ghost btn-icon" id="btn-viz-settings" title="Impostazioni visive" aria-label="Impostazioni visive">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+              </button>
+
+              <button class="btn btn-ghost btn-icon" id="btn-viz-fullscreen" title="Schermo intero (F)" aria-label="Schermo intero">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9" />
+                  <polyline points="9 21 3 21 3 15" />
+                  <line x1="21" y1="3" x2="14" y2="10" />
+                  <line x1="3" y1="21" x2="10" y2="14" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 2: Playback Transport & 6-Stem Mixer (hidden in Live mode) -->
+          <div class="dock-row dock-playback hidden" id="viz-playback-row">
+            <div class="transport-btns">
+              <button class="btn btn-ghost btn-xs" id="btn-viz-prev" title="Brano precedente">&#9198;</button>
+              <button class="btn btn-primary btn-sm play-btn" id="btn-viz-playpause" aria-label="Play o Pausa">
+                <span id="viz-playpause-label">Pausa</span>
+              </button>
+              <button class="btn btn-ghost btn-xs" id="btn-viz-next" title="Brano successivo">&#9197;</button>
+            </div>
+
+            <span class="mono time-label" id="viz-time-current">0:00</span>
+            <input type="range" id="viz-seek-slider" min="0" max="100" step="0.25" value="0" aria-label="Posizione brano" />
+            <span class="mono time-label" id="viz-time-total">0:00</span>
+
+            <div class="stem-toggles" id="viz-stem-toggles">
+              <button class="stem-chip active" data-stem="vocals" title="Clic: attiva/disattiva, Doppio clic: Solo">Vocals</button>
+              <button class="stem-chip active" data-stem="drums" title="Clic: attiva/disattiva, Doppio clic: Solo">Drums</button>
+              <button class="stem-chip active" data-stem="bass" title="Clic: attiva/disattiva, Doppio clic: Solo">Bass</button>
+              <button class="stem-chip active" data-stem="guitar" title="Clic: attiva/disattiva, Doppio clic: Solo">Guitar</button>
+              <button class="stem-chip active" data-stem="piano" title="Clic: attiva/disattiva, Doppio clic: Solo">Piano</button>
+              <button class="stem-chip active" data-stem="other" title="Clic: attiva/disattiva, Doppio clic: Solo">Other</button>
+              <button class="btn btn-ghost btn-xs" id="btn-viz-reset-stems" title="Riattiva tutte le tracce">Tutte</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Track Switcher Drawer inside Visualizer -->
+      <aside class="viz-drawer hidden" id="viz-stem-drawer" aria-label="Scegli brano">
+        <div class="drawer-header">
+          <h3>Scegli Brano</h3>
+          <button class="btn btn-ghost btn-xs" id="btn-close-stem-drawer">Chiudi</button>
+        </div>
+        <div class="drawer-search-wrap">
+          <input
+            type="text"
+            class="search-input"
+            id="viz-drawer-search"
+            placeholder="Cerca brano..."
+            aria-label="Cerca brano"
+            autocomplete="off"
+          />
+        </div>
+        <div class="drawer-body" id="viz-drawer-stems-list"></div>
+      </aside>
+
+      <!-- Visual Settings Drawer inside Visualizer -->
+      <aside class="viz-drawer hidden" id="viz-settings-drawer" aria-label="Impostazioni motore visivo">
+        <div class="drawer-header">
+          <h3>Impostazioni Visive</h3>
+          <button class="btn btn-ghost btn-xs" id="btn-close-settings-drawer">Chiudi</button>
+        </div>
+        <div class="drawer-body settings-body">
+          <label class="setting-row">
+            <div class="setting-head">
+              <span>Luminosita</span>
+              <strong class="mono" id="val-brightness">1.00x</strong>
+            </div>
+            <input type="range" id="set-brightness" min="0.25" max="2.00" step="0.05" value="1.00" />
+            <small class="muted">Controlla esposizione e brillantezza della vernice sulla tela.</small>
+          </label>
+
+          <label class="setting-row">
+            <div class="setting-head">
+              <span>Spinta &amp; Proiezione Fluidi</span>
+              <strong class="mono" id="val-push-force">0.00</strong>
+            </div>
+            <input type="range" id="set-push-force" min="0.00" max="1.00" step="0.02" value="0.00" />
+            <small class="muted">0.00 = si espandono sul posto radialmente; 1.00 = proiettati in giro liberamente.</small>
+          </label>
+
+          <label class="setting-row">
+            <div class="setting-head">
+              <span>Turbolenza &amp; Riccioli</span>
+              <strong class="mono" id="val-turbulence">1.00x</strong>
+            </div>
+            <input type="range" id="set-turbulence" min="0.00" max="3.00" step="0.05" value="1.00" />
+            <small class="muted">Da macchie lisce e calme (0.00x) fino a vortici e filamenti complessi (3.00x).</small>
+          </label>
+
+          <label class="setting-row">
+            <div class="setting-head">
+              <span>Dimensione Macchie</span>
+              <strong class="mono" id="val-splash-scale">1.00x</strong>
+            </div>
+            <input type="range" id="set-splash-scale" min="0.40" max="2.20" step="0.05" value="1.00" />
+            <small class="muted">Scala il raggio di tutti gli splash e versamenti di colore.</small>
+          </label>
+
+          <label class="setting-row">
+            <div class="setting-head">
+              <span>Persistenza Scia</span>
+              <strong class="mono" id="val-persistence">1.00x</strong>
+            </div>
+            <input type="range" id="set-persistence" min="0.25" max="2.50" step="0.05" value="1.00" />
+            <small class="muted">Quanto a lungo la vernice resta sulla tela prima di svanire nel nero.</small>
+          </label>
+
+          <label class="setting-row">
+            <div class="setting-head">
+              <span>Saturazione Colori</span>
+              <strong class="mono" id="val-saturation">1.00x</strong>
+            </div>
+            <input type="range" id="set-saturation" min="0.20" max="1.50" step="0.05" value="1.00" />
+            <small class="muted">Da acquerello pastello morbido a pigmento ultra-saturo.</small>
+          </label>
+
+          <label class="setting-row">
+            <div class="setting-head">
+              <span>Separazione Stereo</span>
+              <strong class="mono" id="val-stereo-spread">1.00x</strong>
+            </div>
+            <input type="range" id="set-stereo-spread" min="0.00" max="2.50" step="0.05" value="1.00" />
+            <small class="muted">0.00x = tutto al centro; 2.50x = apertura sinistra/destra molto ampia.</small>
+          </label>
+
+          <label class="checkbox-field setting-toggle">
+            <input type="checkbox" id="set-hard-pan" checked />
+            <span>Centra strumenti non panoramati (Deadzone Stereo)</span>
+          </label>
+
+          <label class="checkbox-field setting-toggle">
+            <input type="checkbox" id="set-show-legend" />
+            <span>Mostra legenda strumenti</span>
+          </label>
+
+          <div class="setting-footer">
+            <button class="btn btn-ghost btn-sm" id="btn-reset-viz-settings">Ripristina Default</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Global Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script defer src="/static/js/visualizer.js?v=16"></script>
+  <script defer src="/static/js/app.js?v=16"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# ==============================================================================
+# 🎵 LISTA CANZONI DA SCARICARE
+# ==============================================================================
+# Incolla qui sotto i titoli delle canzoni, uno per riga.
+# Puoi scrivere semplicemente "Artista - Titolo" oppure incollare link diretti.
+# Le righe che iniziano con '#' vengono ignorate.
+# ==============================================================================
+
+Klingande - Jubel
+The xx - Intro
+Kygo - Firestone
+Nora En Pure - Come With Me
+Klangkarussell - Sonnentanz
+Robin Schulz - Prayer in C
+Tinlicker - Because You Move Me
+Watermat - Bullit
+Bakermat - One Day (Vandaag)
+Sam Feldt - Show Me Love

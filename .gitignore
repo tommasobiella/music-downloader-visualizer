@@ -1,0 +1,30 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Runtime outputs & user media libraries (keep directory structure private)
+Downloaded_Tracks/
+Stems_Library/
+logs/
+.webview_data/
+settings.json
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.ogg
+*.zip
+tmp/
+.tmp/
+
+# FFmpeg auto-downloaded binaries on Windows
+ffmpeg*.exe
+ffprobe*.exe
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
