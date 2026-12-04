@@ -131,13 +131,12 @@ def download_single_track(query_or_url, index=None, total=None, ffmpeg_location=
             progress_callback(95.0, "Conversione MP3 & tag ID3...")
 
     ydl_opts = {
-        "format": "bestaudio/best",
+        "format": "bestaudio/bestaudio*/best",
         "outtmpl": out_template,
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
         "progress_hooks": [ydl_hook],
-        "extractor_args": {"youtube": {"player_client": ["android", "ios", "web"]}},
         "postprocessors": [
             {"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": str(quality)},
             {"key": "FFmpegMetadata", "add_metadata": True},
@@ -154,9 +153,22 @@ def download_single_track(query_or_url, index=None, total=None, ffmpeg_location=
             return True, info.get("title", query)
     except _DownloadCancelled:
         raise
-    except Exception as e:
-        logger.exception(f"Errore download '{query}': {e}")
-        return False, str(e)
+    except Exception as first_err:
+        if "Requested format is not available" in str(first_err):
+            try:
+                fallback_opts = dict(ydl_opts)
+                fallback_opts["format"] = "best/bestaudio*"
+                fallback_opts["extractor_args"] = {"youtube": {"player_client": ["android", "web"]}}
+                with yt_dlp.YoutubeDL(fallback_opts) as ydl:
+                    info = ydl.extract_info(search_target, download=True)
+                    return True, info.get("title", query)
+            except _DownloadCancelled:
+                raise
+            except Exception as fallback_err:
+                logger.exception(f"Errore download '{query}' (anche fallback): {fallback_err}")
+                return False, str(fallback_err)
+        logger.exception(f"Errore download '{query}': {first_err}")
+        return False, str(first_err)
 
 
 class DownloadManager:
